@@ -96,19 +96,28 @@
     <div class="order-intro">
       <p class="eyebrow">ORDER REQUEST</p>
       <h2>Send an order request</h2>
-      <p>Choose a product and quantity. The store will review your request. This form does not take payments and does not confirm a purchase.</p>
+      <p>Complete every required field, then choose a product and quantity. The store will review your request. This form does not take payments and does not confirm a purchase.</p>
     </div>
     <form id="public-order-form" class="public-order-form">
-      <label>Your name<input name="customer_name" required maxlength="80" autocomplete="name" placeholder="Name"></label>
-      <label>Class (optional)<input name="class_name" maxlength="30" placeholder="e.g. Class 6"></label>
-      <label>WhatsApp contact (optional)<input name="contact" maxlength="30" placeholder="Only if you want a reply"></label>
+      <label>Your name<input name="customer_name" type="text" required maxlength="80" autocomplete="name" placeholder="Enter your full name"></label>
+      <label>Class<select name="class_name" required>
+        <option value="">Select your class</option>
+        <option value="Class 1">Class 1</option><option value="Class 2">Class 2</option>
+        <option value="Class 3">Class 3</option><option value="Class 4">Class 4</option>
+        <option value="Class 5">Class 5</option><option value="Class 6">Class 6</option>
+        <option value="Class 7">Class 7</option><option value="Class 8">Class 8</option>
+        <option value="Class 9">Class 9</option><option value="Class 10">Class 10</option>
+        <option value="Class 11">Class 11</option><option value="Class 12">Class 12</option>
+      </select></label>
+      <label>WhatsApp contact<input name="contact" type="tel" required maxlength="20" minlength="10" inputmode="tel" autocomplete="tel" pattern="[+0-9() -]{10,20}" title="Enter a valid WhatsApp number (10–15 digits)." placeholder="e.g. 01XXXXXXXXX"></label>
+      <label>Email address<input name="email" type="email" required maxlength="254" autocomplete="email" placeholder="name@example.com"></label>
       <label>Product<select name="product_id" id="order-product" required><option value="">Loading products…</option></select></label>
       <label>Quantity<input name="quantity" type="number" min="1" max="20" value="1" required></label>
       <div class="order-total"><span>Estimated total</span><strong id="order-total">৳0</strong></div>
       <button class="primary" type="submit" id="order-submit">Submit order request</button>
       <p id="order-message" class="form-message" aria-live="polite"></p>
     </form>
-    <p class="privacy-note">Please do not enter student ID, passwords, payment details, or a home address. Ask a parent or guardian before sharing contact information.</p>
+    <p class="privacy-note">All fields are required. Contact details are used only to respond to this order request. Do not enter student ID, passwords, payment details, or a home address. Ask a parent or guardian before sharing your contact information.</p>
   </section>
 </main>
 
@@ -125,3 +134,4 @@
 <script src="storefront.js"></script>
 </body>
 </html>
+
