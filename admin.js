@@ -4,15 +4,17 @@
 
   const client = window.sMartSupabase;
   const $ = (id) => document.getElementById(id);
-  const money = (amount) => '৳' + Number(amount || 0).toLocaleString('en-BD');
+  const money = (amount) =>
+    '৳' + Number(amount || 0).toLocaleString('en-BD');
 
-  const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (ch) => ({
-    '&':'&amp;',
-    '<':'&lt;',
-    '>':'&gt;',
-    '"':'&quot;',
-    "'":'&#39;'
-  }[ch]));
+  const escapeHtml = (value) =>
+    String(value ?? '').replace(/[&<>"']/g, (ch) => ({
+      '&':'&amp;',
+      '<':'&lt;',
+      '>':'&gt;',
+      '"':'&quot;',
+      "'":'&#39;'
+    }[ch]));
 
   const defaults = {
     hero_title: 'Your next card starts here.',
@@ -38,7 +40,6 @@
   function setMessage(id, message, isError = false) {
     const node = $(id);
     if (!node) return;
-
     node.textContent = message || '';
     node.classList.toggle('danger-note', Boolean(isError));
   }
@@ -57,13 +58,9 @@
     $('uid-help').hidden = true;
   }
 
-  // ADMIN VERIFICATION
-
   async function checkAdmin(user) {
     if (!client) {
-      throw new Error(
-        window.S_MART_CONFIG_ERROR || 'Supabase is not configured.'
-      );
+      throw new Error(window.S_MART_CONFIG_ERROR || 'Supabase is not configured.');
     }
 
     const { data, error } = await client.rpc('is_smart_admin');
@@ -76,9 +73,7 @@
     }
 
     if (data !== true) {
-      const failure = new Error(
-        'This signed-in account is not on the admin allowlist.'
-      );
+      const failure = new Error('This signed-in account is not on the admin allowlist for the connected Supabase project.');
       failure.kind = 'not_admin';
       failure.user = user;
       throw failure;
@@ -89,21 +84,13 @@
 
   function showAllowlistHelp(user) {
     const uid = String(user?.id || '');
-
-    const sql =
-      `insert into public.admin_users (user_id)\n` +
-      `values ('${uid}')\n` +
-      `on conflict (user_id) do nothing;`;
+    const sql = `insert into public.admin_users (user_id)\nvalues ('${uid}')\non conflict (user_id) do nothing;`;
 
     $('current-uid').textContent = uid || 'Could not read user ID';
     $('allowlist-sql').textContent = sql;
     $('uid-help').hidden = !uid;
 
-    setMessage(
-      'login-msg',
-      'Sign-in succeeded, but this user is not on the admin allowlist.',
-      true
-    );
+    setMessage('login-msg', 'Sign-in succeeded, but this user is not allowlisted in the Supabase project shown below.', true);
   }
 
   async function handleStartError(error, user) {
@@ -117,11 +104,13 @@
       return;
     }
 
-    setMessage(
-      'login-msg',
-      'Admin verification failed: ' + (error?.message || 'Unknown error'),
-      true
-    );
+    if (error?.kind === 'rpc_error' &&
+      (error.code === 'PGRST202' || /is_smart_admin|schema cache|function/i.test(error.message))) {
+      setMessage('login-msg', 'The admin-check function is missing or not refreshed. Run the full supabase-schema.sql file from this ZIP in this same Supabase project, then reload. Details: ' + error.message, true);
+      return;
+    }
+
+    setMessage('login-msg', 'Admin verification failed: ' + (error?.message || 'Unknown error'), true);
   }
 
   async function start(user) {
@@ -136,11 +125,13 @@
     ]);
   }
 
+  // LOGIN
+
   $('login-form').addEventListener('submit', async (event) => {
     event.preventDefault();
 
     if (!client) {
-      setMessage('login-msg', 'Supabase is not connected.', true);
+      setMessage('login-msg', window.S_MART_CONFIG_ERROR || 'Supabase is not connected. Check supabase-config.js.', true);
       return;
     }
 
@@ -150,24 +141,26 @@
 
     button.disabled = true;
     setMessage('login-msg', 'Signing in…');
+    $('uid-help').hidden = true;
 
     try {
-      const { data: result, error } =
-        await client.auth.signInWithPassword({
-          email: String(data.get('email') || '').trim(),
-          password: String(data.get('password') || '')
-        });
+      const { data: result, error } = await client.auth.signInWithPassword({
+        email: String(data.get('email') || '').trim(),
+        password: String(data.get('password') || '')
+      });
 
       if (error) throw error;
-
       await start(result.user);
 
     } catch (error) {
+      const user = error?.user || null;
+
       if (error?.kind === 'not_admin' || error?.kind === 'rpc_error') {
-        await handleStartError(error, error.user);
+        await handleStartError(error, user);
       } else {
-        setMessage('login-msg', error.message, true);
+        setMessage('login-msg', error.message || 'Sign-in failed. Check the email and password.', true);
       }
+
     } finally {
       button.disabled = false;
     }
@@ -178,7 +171,7 @@
       await navigator.clipboard.writeText($('current-uid').textContent);
       setMessage('login-msg', 'UID copied.');
     } catch {
-      setMessage('login-msg', 'Select and copy the UID.');
+      setMessage('login-msg', 'Select and copy the UID shown above.');
     }
   });
 
@@ -187,7 +180,7 @@
       await navigator.clipboard.writeText($('allowlist-sql').textContent);
       setMessage('login-msg', 'SQL copied.');
     } catch {
-      setMessage('login-msg', 'Select and copy the SQL.');
+      setMessage('login-msg', 'Select and copy the SQL shown above.');
     }
   });
 
@@ -203,10 +196,7 @@
 
   document.querySelectorAll('.tab').forEach((button) => {
     button.addEventListener('click', () => {
-      document.querySelectorAll('.tab').forEach((item) =>
-        item.classList.remove('active')
-      );
-
+      document.querySelectorAll('.tab').forEach((item) => item.classList.remove('active'));
       button.classList.add('active');
 
       document.querySelectorAll('.tab-content').forEach((item) => {
@@ -249,6 +239,8 @@
 
     if (currentValue && names.includes(currentValue)) {
       select.value = currentValue;
+    } else if (!select.value && names.length) {
+      select.value = names[0];
     }
   }
 
@@ -257,60 +249,46 @@
     if (!host) return;
 
     if (!categoryRows.length) {
-      host.innerHTML = '<p class="empty">No active categories yet.</p>';
+      host.innerHTML = '<p class="empty">No active categories yet. Add your first category above.</p>';
       return;
     }
 
-    host.innerHTML = `
-      <div class="category-chip-list">
-        ${categoryRows.map((category) => {
-          const usage = productRows.filter(
-            (product) => product.category === category.name
-          ).length;
+    host.innerHTML = `<div class="category-chip-list">${categoryRows.map((category) => {
+      const usage = productRows.filter((product) => product.category === category.name).length;
 
-          return `
-            <div class="category-chip">
-              <span>
-                ${escapeHtml(category.name)}
-                <small>${usage} products</small>
-              </span>
-
-              <button
-                type="button"
-                class="delete"
-                data-delete-category="${escapeHtml(category.name)}"
-                ${usage ? 'disabled' : ''}
-              >
-                ${usage ? 'In use' : 'Delete'}
-              </button>
-            </div>
-          `;
-        }).join('')}
-      </div>
-    `;
+      return `<div class="category-chip">
+        <span>${escapeHtml(category.name)}
+          <small>${usage} product${usage === 1 ? '' : 's'}</small>
+        </span>
+        <button type="button" class="delete"
+          data-delete-category="${escapeHtml(category.name)}"
+          ${usage ? 'disabled title="Move products to another category before deleting."' : ''}>
+          ${usage ? 'In use' : 'Delete'}
+        </button>
+      </div>`;
+    }).join('')}</div>`;
 
     host.querySelectorAll('[data-delete-category]').forEach((button) => {
-      button.addEventListener('click', () =>
-        deleteCategory(button.dataset.deleteCategory)
-      );
+      button.addEventListener('click', () => deleteCategory(button.dataset.deleteCategory));
     });
   }
 
   async function loadCategories() {
-    const { data, error } = await client
-      .from('product_categories')
+    const { data, error } = await client.from('product_categories')
       .select('name,sort_order,is_active')
       .eq('is_active', true)
       .order('sort_order', { ascending: true })
       .order('name', { ascending: true });
 
     if (error) {
-      setMessage('category-msg', error.message, true);
+      setMessage('category-msg', 'Could not load categories. Run the stock/categories SQL migration. ' + error.message, true);
+
       categoryRows = defaultCategories.map((name, index) => ({
         name,
         sort_order: index,
         is_active: true
       }));
+
     } else {
       categoryRows = data || [];
       setMessage('category-msg', '');
@@ -330,20 +308,20 @@
     const name = String(input.value || '').trim().replace(/\s+/g, ' ');
 
     if (!name || name.length > 60) {
-      setMessage('category-msg', 'Enter a category name.', true);
+      setMessage('category-msg', 'Enter a category name (1–60 characters).', true);
       input.focus();
       return;
     }
 
-    if (categoryRows.some(
-      (row) => row.name.toLowerCase() === name.toLowerCase()
-    )) {
+    if (categoryRows.some((row) => row.name.toLowerCase() === name.toLowerCase())) {
       setMessage('category-msg', 'That category already exists.', true);
+      input.focus();
       return;
     }
 
     const button = $('add-category-button');
     button.disabled = true;
+    setMessage('category-msg', 'Adding category…');
 
     try {
       const nextSort = categoryRows.reduce(
@@ -351,8 +329,7 @@
         0
       ) + 10;
 
-      const { error } = await client
-        .from('product_categories')
+      const { error } = await client.from('product_categories')
         .insert({ name, sort_order: nextSort, is_active: true });
 
       if (error) throw error;
@@ -361,40 +338,41 @@
       await loadCategories();
       populateProductCategorySelect(name);
 
-      setMessage('category-msg', `Category "${name}" added.`);
+      setMessage('category-msg', `Category “${name}” added. It is now available in the storefront filter and product editor.`);
+
     } catch (error) {
-      setMessage('category-msg', error.message, true);
+      setMessage('category-msg', error.message || 'Could not add category.', true);
+
     } finally {
       button.disabled = false;
     }
   });
 
   async function deleteCategory(name) {
-    if (productRows.some((product) => product.category === name)) {
-      setMessage('category-msg', 'Move its products before deleting.', true);
+    const inUse = productRows.some((product) => product.category === name);
+
+    if (inUse) {
+      setMessage('category-msg', 'This category is used by products. Move those products to another category first.', true);
       return;
     }
 
-    if (!confirm(`Delete category "${name}"?`)) return;
+    if (!confirm(`Delete category “${name}”?`)) return;
 
-    const { error } = await client
-      .from('product_categories')
-      .delete()
-      .eq('name', name);
+    const { error } = await client.from('product_categories').delete().eq('name', name);
 
     if (error) {
-      setMessage('category-msg', error.message, true);
+      setMessage('category-msg', error.message || 'Could not delete category.', true);
       return;
     }
 
     await loadCategories();
+    setMessage('category-msg', `Category “${name}” deleted.`);
   }
 
   // PRODUCT MANAGEMENT
 
   async function loadProducts() {
-    const { data, error } = await client
-      .from('products')
+    const { data, error } = await client.from('products')
       .select('*')
       .order('sort_order', { ascending: true })
       .order('created_at', { ascending: true });
@@ -410,62 +388,41 @@
     $('stat-products').textContent =
       productRows.filter((p) => p.is_active).length;
 
+    setMessage('product-list-msg', '');
+
     if (!productRows.length) {
-      $('product-list').innerHTML =
-        '<p class="empty">No products yet.</p>';
+      $('product-list').innerHTML = '<p class="empty">No products yet. Add a product or run supabase-seed-products.sql.</p>';
       return;
     }
 
-    $('product-list').innerHTML = `
-      <table>
-        <thead>
-          <tr>
-            <th>Image</th>
-            <th>Product</th>
-            <th>Price</th>
-            <th>Stock</th>
-            <th>Visibility</th>
-            <th>Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          ${productRows.map((p) => `
-            <tr>
-              <td>
-                <img src="${escapeHtml(p.image_url || 'assets/image-placeholder.svg')}"
-                     alt=""
-                     onerror="this.onerror=null;this.src='assets/image-placeholder.svg'">
-              </td>
-              <td>
-                <b>${escapeHtml(p.name)}</b>
-                <br><small>${escapeHtml(p.category)}</small>
-              </td>
-              <td>${money(p.price)}</td>
-              <td>
-                <span class="stock-badge ${p.stock_status === 'Out of Stock' ? 'stock-out' : 'stock-in'}">
-                  ${p.stock_status === 'Out of Stock' ? 'Out of Stock' : 'In Stock'}
-                </span>
-              </td>
-              <td>${p.is_active ? 'Visible' : 'Hidden'}</td>
-              <td>
-                <div class="row-actions">
-                  <button type="button" data-edit="${escapeHtml(p.id)}">Edit</button>
-                  <button type="button" data-stock-toggle="${escapeHtml(p.id)}">
-                    ${p.stock_status === 'Out of Stock' ? 'Restock' : 'Out of Stock'}
-                  </button>
-                  <button type="button" data-toggle="${escapeHtml(p.id)}">
-                    ${p.is_active ? 'Hide' : 'Show'}
-                  </button>
-                  <button type="button" class="delete" data-delete="${escapeHtml(p.id)}">
-                    Delete
-                  </button>
-                </div>
-              </td>
-            </tr>
-          `).join('')}
-        </tbody>
-      </table>
-    `;
+    $('product-list').innerHTML = `<table>
+      <thead><tr>
+        <th>Image</th><th>Product</th><th>Price</th>
+        <th>Stock</th><th>Visibility</th><th>Actions</th>
+      </tr></thead>
+      <tbody>
+        ${productRows.map((p) => `<tr>
+          <td><img src="${escapeHtml(p.image_url || 'assets/image-placeholder.svg')}"
+            alt="" onerror="this.onerror=null;this.src='assets/image-placeholder.svg'"></td>
+          <td><b>${escapeHtml(p.name)}</b><br><small>${escapeHtml(p.category)}</small></td>
+          <td>${money(p.price)}</td>
+          <td><span class="stock-badge ${p.stock_status === 'Out of Stock' ? 'stock-out' : 'stock-in'}">
+            ${p.stock_status === 'Out of Stock' ? 'Out of Stock' : 'In Stock'}
+          </span></td>
+          <td><span class="status">${p.is_active ? 'Visible' : 'Hidden'}</span></td>
+          <td><div class="row-actions">
+            <button type="button" class="edit" data-edit="${escapeHtml(p.id)}">Edit</button>
+            <button type="button" class="stock-toggle" data-stock-toggle="${escapeHtml(p.id)}">
+              ${p.stock_status === 'Out of Stock' ? 'Restock' : 'Mark out of stock'}
+            </button>
+            <button type="button" class="toggle" data-toggle="${escapeHtml(p.id)}">
+              ${p.is_active ? 'Hide' : 'Show'}
+            </button>
+            <button type="button" class="delete" data-delete="${escapeHtml(p.id)}">Delete</button>
+          </div></td>
+        </tr>`).join('')}
+      </tbody>
+    </table>`;
 
     $('product-list').querySelectorAll('[data-edit]').forEach((button) =>
       button.addEventListener('click', () => editProduct(button.dataset.edit))
@@ -497,12 +454,10 @@
     form.elements.slug.value = product?.slug || '';
     form.elements.name.value = product?.name || '';
 
-    populateProductCategorySelect(
-      product?.category || 'Individual Cards'
-    );
+    populateProductCategorySelect(product?.category || '');
 
     form.elements.category.value =
-      product?.category || categoryRows[0]?.name || 'Individual Cards';
+      product?.category || categoryRows[0]?.name || '';
 
     form.elements.stock_status.value =
       product?.stock_status || 'In Stock';
@@ -564,13 +519,11 @@
           throw new Error('Image must be 5 MB or smaller.');
         }
 
-        const extension =
-          (file.name.split('.').pop() || 'jpg')
-            .toLowerCase()
-            .replace(/[^a-z0-9]/g, '') || 'jpg';
+        const extension = (file.name.split('.').pop() || 'jpg')
+          .toLowerCase()
+          .replace(/[^a-z0-9]/g, '') || 'jpg';
 
-        const path =
-          `products/${Date.now()}-${Math.random().toString(36).slice(2, 9)}.${extension}`;
+        const path = `products/${Date.now()}-${Math.random().toString(36).slice(2, 9)}.${extension}`;
 
         const { error: uploadError } = await client.storage
           .from('product-images')
@@ -578,9 +531,7 @@
 
         if (uploadError) throw uploadError;
 
-        imageUrl = client.storage
-          .from('product-images')
-          .getPublicUrl(path).data.publicUrl;
+        imageUrl = client.storage.from('product-images').getPublicUrl(path).data.publicUrl;
       }
 
       const name = String(data.get('name') || '').trim();
@@ -604,7 +555,9 @@
         throw new Error('Enter a product name and a valid whole-number price.');
       }
 
-      if (!row.category) throw new Error('Choose a product category.');
+      if (!row.category) {
+        throw new Error('Choose a product category.');
+      }
 
       if (!['In Stock', 'Out of Stock'].includes(row.stock_status)) {
         throw new Error('Choose a valid stock status.');
@@ -631,8 +584,9 @@
     const product = productRows.find((row) => String(row.id) === String(id));
     if (!product) return;
 
-    const nextStatus =
-      product.stock_status === 'Out of Stock' ? 'In Stock' : 'Out of Stock';
+    const nextStatus = product.stock_status === 'Out of Stock'
+      ? 'In Stock'
+      : 'Out of Stock';
 
     if (!confirm(`Change "${product.name}" to ${nextStatus}?`)) return;
 
@@ -665,9 +619,7 @@
   async function deleteProduct(id) {
     const product = productRows.find((row) => String(row.id) === String(id));
 
-    if (!product || !confirm(`Delete "${product.name}"? Existing orders will remain.`)) {
-      return;
-    }
+    if (!product || !confirm(`Delete "${product.name}"? Existing order requests will remain.`)) return;
 
     const { error } = await client.from('products').delete().eq('id', id);
 
@@ -675,25 +627,30 @@
     else await loadProducts();
   }
 
-  // WHATSAPP NUMBER FORMATTING
+  // CONVERT CUSTOMER PHONE TO WHATSAPP INTERNATIONAL FORMAT
 
-  function getWhatsAppNumber(rawNumber) {
+  function normalizeWhatsAppNumber(rawNumber) {
     let digits = String(rawNumber || '').replace(/\D/g, '');
 
-    // Bangladesh local mobile number: 01XXXXXXXXX -> 8801XXXXXXXXX
-    if (digits.startsWith('01') && digits.length === 11) {
+    // Bangladesh mobile: 01XXXXXXXXX -> 8801XXXXXXXXX
+    if (digits.length === 11 && digits.startsWith('01')) {
       digits = '88' + digits;
+    } else if (digits.length === 10 && /^1[3-9]/.test(digits)) {
+      digits = '880' + digits;
+    } else if (digits.startsWith('00880')) {
+      digits = digits.slice(2);
     } else if (digits.startsWith('0') && digits.length >= 10) {
       digits = '88' + digits.slice(1);
     }
 
-    return digits.length >= 10 && digits.length <= 15 ? digits : '';
+    return /^\d{10,15}$/.test(digits) ? digits : '';
   }
 
-  // ORDERS
+  // ORDERS: EACH ORDER HAS ITS OWN CALL AND DELETE BUTTON
 
   async function loadOrders() {
-    const { data, error } = await client.from('orders')
+    const { data, error } = await client
+      .from('orders')
       .select('*')
       .order('created_at', { ascending: false })
       .limit(200);
@@ -743,25 +700,23 @@
               ? new Date(order.created_at).toLocaleString()
               : '';
 
-            const phone = getWhatsAppNumber(order.contact);
+            const whatsappNumber =
+              normalizeWhatsAppNumber(order.contact);
 
-            const callAction = phone
+            const callButton = whatsappNumber
               ? `<a
-                   href="https://wa.me/${phone}"
+                   href="https://wa.me/${whatsappNumber}"
                    target="_blank"
                    rel="noopener noreferrer"
-                   aria-label="Open WhatsApp chat with ${escapeHtml(order.customer_name || 'customer')}"
-                   title="Open WhatsApp chat, then start a voice call inside WhatsApp"
-                   style="display:inline-flex;align-items:center;justify-content:center;background:#16a34a;color:#fff;text-decoration:none;padding:8px 12px;border-radius:7px;font-weight:700;white-space:nowrap;"
+                   title="Open this customer's WhatsApp chat. Start a voice call inside WhatsApp."
+                   style="display:inline-flex;align-items:center;justify-content:center;gap:6px;background:#16a34a;color:#fff;text-decoration:none;padding:9px 14px;border:0;border-radius:9px;font-weight:700;white-space:nowrap;"
                  >☎ Call</a>`
-              : `<button type="button" disabled title="No valid WhatsApp number was supplied"
-                   style="background:#9ca3af;color:white;border:0;padding:8px 12px;border-radius:7px;">
-                   ☎ Call
-                 </button>`;
-
-            const legacyStatus = !statuses.includes(order.status)
-              ? `<option value="${escapeHtml(order.status)}" selected disabled>${escapeHtml(order.status)} (current)</option>`
-              : '';
+              : `<button
+                   type="button"
+                   disabled
+                   title="No valid phone number was supplied."
+                   style="background:#9ca3af;color:#fff;padding:9px 14px;border:0;border-radius:9px;font-weight:700;"
+                 >☎ Call</button>`;
 
             return `
               <tr>
@@ -781,9 +736,10 @@
                 <td>${money(order.total_amount)}</td>
 
                 <td>
-                  <select data-order-status="${escapeHtml(order.id)}"
-                          aria-label="Update order status">
-                    ${legacyStatus}
+                  <select
+                    data-order-status="${escapeHtml(order.id)}"
+                    aria-label="Update order status"
+                  >
                     ${statuses.map((status) => `
                       <option value="${status}"
                         ${order.status === status ? 'selected' : ''}>
@@ -794,15 +750,14 @@
                 </td>
 
                 <td>
-                  <div style="display:flex;flex-wrap:wrap;gap:7px;align-items:center;">
-                    ${callAction}
+                  <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+                    ${callButton}
 
                     <button
                       type="button"
-                      class="delete"
                       data-delete-order="${escapeHtml(order.id)}"
-                      style="background:#dc2626;color:white;border:0;padding:8px 12px;border-radius:7px;font-weight:700;cursor:pointer;white-space:nowrap;"
-                    >Delete</button>
+                      style="display:inline-flex;align-items:center;justify-content:center;gap:6px;background:#dc2626;color:#fff;padding:9px 14px;border:0;border-radius:9px;font-weight:700;cursor:pointer;white-space:nowrap;"
+                    >▤ Delete</button>
                   </div>
                 </td>
               </tr>
@@ -812,16 +767,19 @@
       </table>
     `;
 
-    // Update order status
+    // UPDATE STATUS
 
     $('orders-list').querySelectorAll('[data-order-status]').forEach((select) => {
       select.addEventListener('change', async () => {
         const orderId = select.dataset.orderStatus;
+        const nextStatus = select.value;
+
         select.disabled = true;
 
         try {
-          const { error: updateError } = await client.from('orders')
-            .update({ status: select.value })
+          const { error: updateError } = await client
+            .from('orders')
+            .update({ status: nextStatus })
             .eq('id', orderId);
 
           if (updateError) throw updateError;
@@ -829,23 +787,28 @@
           await loadOrders();
           setMessage('orders-msg', 'Order status updated.');
 
-        } catch (error) {
+        } catch (updateError) {
           await loadOrders();
-          setMessage('orders-msg', error.message || 'Could not update order status.', true);
+
+          setMessage(
+            'orders-msg',
+            updateError.message || 'Could not update order status.',
+            true
+          );
         }
       });
     });
 
-    // Delete a single order
+    // DELETE ONLY THE SELECTED ORDER
 
     $('orders-list').querySelectorAll('[data-delete-order]').forEach((button) => {
       button.addEventListener('click', async () => {
         const orderId = button.dataset.deleteOrder;
-        const label = '#' + String(orderId).slice(0, 8).toUpperCase();
+        const orderLabel = '#' + String(orderId).slice(0, 8).toUpperCase();
 
-        if (!confirm(`Permanently delete order ${label}? This cannot be undone.`)) {
-          return;
-        }
+        if (!window.confirm(
+          `Permanently delete order ${orderLabel}? This cannot be undone.`
+        )) return;
 
         button.disabled = true;
         button.textContent = 'Deleting…';
@@ -860,72 +823,34 @@
           if (deleteError) throw deleteError;
 
           if (!deletedRows || deletedRows.length === 0) {
-            throw new Error('No order was deleted. Check the admin DELETE permission in Supabase.');
+            throw new Error(
+              'No order was deleted. Check the admin DELETE permission on the orders table.'
+            );
           }
 
           await loadOrders();
-          setMessage('orders-msg', `Order ${label} deleted successfully.`);
 
-        } catch (error) {
+          setMessage(
+            'orders-msg',
+            `Order ${orderLabel} deleted successfully.`
+          );
+
+        } catch (deleteError) {
           await loadOrders();
-          setMessage('orders-msg', error.message || 'Could not delete this order.', true);
+
+          setMessage(
+            'orders-msg',
+            deleteError.message || 'Could not delete this order.',
+            true
+          );
         }
       });
     });
   }
 
-  // TOP BUTTON: CLEAR ALL ORDERS
-  // This is destructive and requires explicit confirmation.
+  // REFRESH BUTTON ONLY RELOADS ORDERS
 
-  const clearOrdersButton = $('refresh-orders');
-
-  clearOrdersButton.textContent = 'Clear All Orders';
-  clearOrdersButton.setAttribute('aria-label', 'Permanently delete all orders');
-  clearOrdersButton.title = 'Permanently delete every order request';
-
-  clearOrdersButton.addEventListener('click', async () => {
-    const confirmed = window.confirm(
-      'Permanently delete ALL order requests?\n\n' +
-      'Pending, Confirmed, Completed, and Cancelled orders will all be deleted.\n\n' +
-      'This action cannot be undone.'
-    );
-
-    if (!confirmed) return;
-
-    clearOrdersButton.disabled = true;
-    clearOrdersButton.textContent = 'Deleting…';
-    setMessage('orders-msg', 'Deleting all order requests…');
-
-    try {
-      const { count, error } = await client
-        .from('orders')
-        .delete({ count: 'exact' })
-        .not('id', 'is', null);
-
-      if (error) throw error;
-
-      await loadOrders();
-
-      if (typeof count === 'number') {
-        setMessage(
-          'orders-msg',
-          `${count} orders permanently deleted.`
-        );
-      } else {
-        setMessage('orders-msg', 'All matching order requests were deleted.');
-      }
-
-    } catch (error) {
-      setMessage(
-        'orders-msg',
-        error.message || 'Could not delete orders. Check admin DELETE permission.',
-        true
-      );
-    } finally {
-      clearOrdersButton.disabled = false;
-      clearOrdersButton.textContent = 'Clear All Orders';
-    }
-  });
+  $('refresh-orders').addEventListener('click', loadOrders);
 
   // WEBSITE CONTENT
 
@@ -961,18 +886,19 @@
     const whatsappNumber =
       String(form.elements.whatsapp_number.value || '').trim();
 
-    const digits = whatsappNumber.replace(/\D/g, '');
+    const whatsappDigits = whatsappNumber.replace(/\D/g, '');
 
     if (
       !/^\+?[0-9][0-9\s()\-]*$/.test(whatsappNumber) ||
-      digits.length < 7 ||
-      digits.length > 15
+      whatsappDigits.length < 7 ||
+      whatsappDigits.length > 15
     ) {
       setMessage(
         'settings-msg',
-        'A valid WhatsApp number is required. Enter 7–15 digits.',
+        'A valid WhatsApp number is required. Enter 7–15 digits, with an optional + country code.',
         true
       );
+
       form.elements.whatsapp_number.focus();
       return;
     }
@@ -994,25 +920,28 @@
         if (error) throw error;
       }
 
-      setMessage('settings-msg', 'Saved successfully.');
+      setMessage('settings-msg', 'Saved. Refresh the public website to see the new text.');
 
     } catch (error) {
       setMessage('settings-msg', error.message || 'Could not save website content.', true);
+
     } finally {
       button.disabled = false;
     }
   });
 
-  // STARTUP
+  // INITIALISE
 
   async function init() {
     if (!client) {
       showLogin();
+
       setMessage(
         'login-msg',
-        window.S_MART_CONFIG_ERROR || 'Supabase is not connected.',
+        window.S_MART_CONFIG_ERROR || 'Supabase is not connected. Check supabase-config.js.',
         true
       );
+
       return;
     }
 
@@ -1029,21 +958,14 @@
       try {
         await start(data.session.user);
       } catch (problem) {
-        await handleStartError(
-          problem,
-          problem?.user || data.session.user
-        );
+        await handleStartError(problem, problem?.user || data.session.user);
       }
     }
   }
 
   init().catch((error) => {
     showLogin();
-    setMessage(
-      'login-msg',
-      'Startup error: ' + (error.message || 'Unknown error'),
-      true
-    );
+    setMessage('login-msg', 'Startup error: ' + (error.message || 'Unknown error.'), true);
   });
 
 })();
