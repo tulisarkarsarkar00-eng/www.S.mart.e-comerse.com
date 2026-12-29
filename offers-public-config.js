@@ -1,0 +1,1 @@
+window.S_MART_OFFERS_CONFIG = { vapidPublicKey: 'REPLACE_WITH_VAPID_PUBLIC_KEY' };\n
