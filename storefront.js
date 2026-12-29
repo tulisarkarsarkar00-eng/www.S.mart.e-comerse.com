@@ -127,7 +127,7 @@
   function startPromoTimer() {
     stopPromoTimer();
     if (promoBanners.length < 2 || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
-    promoTimer = window.setInterval(() => setPromoIndex(promoIndex + 1), 5000);
+    promoTimer = window.setInterval(() => setPromoIndex(promoIndex + 1), 3000);
   }
 
   function renderPromoBanners(rows) {
