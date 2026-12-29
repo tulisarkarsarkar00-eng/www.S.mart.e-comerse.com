@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="S.mart — Pokémon cards, booster packs, and handmade Pokémon accessories.">
+  <meta name="theme-color" content="#17243b">
+  <title>S.mart | S Point Mart</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="mart-header" id="mart-header">
+  <div class="utility-bar">
+    <nav aria-label="Quick links">
+      <a href="#info">Store Info</a>
+      <a href="#honesty">About S.mart</a>
+      <button class="utility-action" id="open-auth" type="button">Sign Up / Login</button>
+      <span class="signed-in-email" id="signed-in-email" hidden></span>
+      <button class="utility-action" id="sign-out-customer" type="button" hidden>Sign out</button>
+      <a class="utility-action" href="admin.html">Admin</a>
+      <button class="utility-action" id="open-shopping-cart" type="button">Cart <span id="shopping-cart-count">0</span></button>
+    </nav>
+  </div>
+  <div class="store-search-bar">
+    <a class="brand" href="#top" aria-label="S.mart home">
+      <img class="brand-logo" src="assets/s-mart-logo.jpg" alt="S.mart logo">
+      <span class="brand-name">S.mart<small>S POINT MART</small></span>
+    </a>
+    <form class="header-search" id="header-search-form" role="search">
+      <input id="header-search" type="search" placeholder="Search Pokémon cards, packs and more…" aria-label="Search products">
+      <button type="submit" aria-label="Search"><span>⌕</span></button>
+    </form>
+  </div>
+</header>
+
+<main id="top">
+  <section class="promo-shell" aria-label="Store promotions">
+    <div class="promo-carousel" id="promo-carousel">
+      <div class="promo-track" id="promo-track">
+        <article class="promo-slide promo-fallback">
+          <div class="promo-slide-copy">
+            <span class="promo-kicker">WELCOME TO S.MART</span>
+            <h1>Welcome to S.mart.</h1>
+            <p>Discover Pokémon cards, booster packs and handmade collector accessories.</p>
+            <a href="#shop" class="promo-cta">Shop Now <span>→</span></a>
+          </div>
+          <div class="promo-fallback-art" aria-hidden="true"><span>★</span><b>POKÉMON</b><small>COLLECT · TRADE · ENJOY</small></div>
+        </article>
+      </div>
+      <button class="promo-arrow promo-prev" id="promo-prev" type="button" aria-label="Previous promotion">‹</button>
+      <button class="promo-arrow promo-next" id="promo-next" type="button" aria-label="Next promotion">›</button>
+      <div class="promo-dots" id="promo-dots" aria-label="Choose promotion"></div>
+    </div>
+    <div class="promo-trust-row">
+      <span>✦ Curated Pokémon finds</span><span>✦ Handmade collector picks</span><span>✦ Clear listed prices</span>
+    </div>
+  </section>
+
+  <section class="hero">
+    <div class="hero-copy">
+      <p class="eyebrow">COLLECT · TRADE · ENJOY</p>
+      <h1 id="hero-title">Collect your favourites.</h1>
+      <p class="hero-sub" id="hero-subtitle">Explore Pokémon cards, booster packs and handmade collector accessories.</p>
+      <a class="primary" href="#shop">Explore Collection <span>↓</span></a>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <div class="orb orb-one"></div><div class="orb orb-two"></div>
+      <div class="hero-card"><span>★</span><b>POKÉMON</b><small>TRADING CARD COLLECTION</small><i>Collect · Trade · Enjoy</i></div>
+    </div>
+  </section>
+
+  <section class="notice" aria-live="polite">
+    <div class="notice-icon">ⓘ</div>
+    <div><strong>Store notice</strong><p id="store-notice">S.mart is open to everyone! Please review your order details and follow the ordering guidelines before placing an order.</p></div>
+  </section>
+
+  <section class="shop-section" id="shop">
+    <div class="section-head"><div><p class="eyebrow">THE COLLECTION</p><h2>Shop products</h2></div><span class="count" id="count">Loading catalogue…</span></div>
+    <div class="shop-layout">
+      <div class="shop-main"><div class="toolbar">
+        <input id="search" type="search" placeholder="Search cards and packs…" aria-label="Search products">
+      </div>
+      <p class="connection-note" id="catalogue-note" aria-live="polite"></p>
+      <div class="product-grid" id="products" aria-live="polite"></div>
+    </div></div>
+  </section>
+
+<section class="how-to-order" id="how-to-order">
+  <div class="how-to-order-heading">
+    <span class="how-to-order-icon">🛍️</span>
+    <div>
+      <p class="eyebrow">SHOP WITH CONFIDENCE</p>
+      <h2>How to Order</h2>
+      <p>Ordering from S.mart is simple. Follow these steps!</p>
+    </div>
+  </div>
+
+  <div class="order-steps">
+    <article class="order-step">
+      <span>01</span>
+      <h3>Explore Products</h3>
+      <p>Browse our collection and discover your favourites.</p>
+    </article>
+
+    <article class="order-step">
+      <span>02</span>
+      <h3>Add to Cart</h3>
+      <p>Select your products and add them to your cart.</p>
+    </article>
+
+    <article class="order-step">
+      <span>03</span>
+      <h3>Submit Your Request</h3>
+      <p>Enter your contact and delivery information.</p>
+    </article>
+
+    <article class="order-step">
+      <span>04</span>
+      <h3>Wait for Confirmation</h3>
+      <p>Our store will review your request and contact you.</p>
+    </article>
+  </div>
+
+  <p class="order-board-note">
+    Please check your order details carefully. Submitting an order request
+    does not mean payment has been made or the order is confirmed.
+  </p>
+</section>
+
+  <section class="honesty" id="honesty">
+    <div><p class="eyebrow">OUR PROMISE</p><h2>Honest labels.<br><em>No confusion.</em></h2></div>
+    <div class="honesty-copy">
+      <p id="authenticity-text">Each listing should clearly state whether an item is genuine, unofficial, or handmade. Please check the product note before ordering.</p>
+      <p class="status-note">Authenticity details can vary by item. Ask the store before placing an order if anything is unclear.</p>
+    </div>
+  </section>
+
+  <section class="store-info" id="info">
+    <div><p class="eyebrow">GOOD TO KNOW</p><h2>Simple, clear pricing.</h2></div>
+    <div class="info-grid">
+      <article><span>৳</span><h3>Fixed prices</h3><p>The prices shown are the listed selling prices.</p></article>
+      <article><span>↗</span><h3>Order requests</h3><p>Submitting a request does not process a payment or confirm a sale.</p></article>
+      <article><span>▣</span><h3>Booster packs</h3><p>Booster pack prices are shown per pack, not for a whole display.</p></article>
+    </div>
+  </section>
+
+  <section class="founder">
+    <p class="eyebrow">ABOUT THE STORE</p>
+    <h2>Founded by <em id="founder-name">Shuvro M Roy</em></h2>
+    <p>S.mart (S Point Mart) is an independent student-focused card and handmade accessory catalogue.</p>
+    <div class="contact-card" id="contact-card" hidden>
+      <div><strong>WhatsApp contact</strong><span id="whatsapp-display"></span></div>
+      <a id="whatsapp-link" href="#" target="_blank" rel="noopener">Contact the store ↗</a>
+    </div>
+  </section>
+
+  <section class="schedule">
+    <div><p class="eyebrow">STORE SCHEDULE</p><h2>When we're available</h2></div>
+    <p id="schedule-text"><strong>Friday &amp; Saturday: CLOSED</strong><br>Order requests may be reviewed on available store days.</p>
+  </section>
+
+  <dialog class="customer-auth-dialog" id="customer-auth-dialog">
+    <button type="button" class="detail-close" id="auth-close" aria-label="Close">×</button>
+    <h2>Sign Up / Login to S.mart</h2>
+    <div class="auth-mode-switch"><button type="button" class="secondary" id="customer-show-signup">Create account</button><button type="button" class="secondary" id="customer-show-login">Login</button></div>
+    <form id="customer-signup-form">
+      <label>Full name<input id="customer-full-name" required maxlength="100" autocomplete="name"></label>
+      <label>Class<input id="customer-class" required maxlength="40" placeholder="e.g. Class 6"></label>
+      <label>WhatsApp contact<input id="customer-phone" type="tel" required maxlength="20" minlength="10" inputmode="tel" autocomplete="tel" pattern="[+0-9() -]{10,20}" placeholder="e.g. 01XXXXXXXXX"></label>
+      <div class="signup-location-heading">Delivery location</div>
+      <label>Division<select id="customer-division" required autocomplete="address-level1"><option value="">Select your division</option><option>Barishal</option><option>Chattogram</option><option>Dhaka</option><option>Khulna</option><option>Mymensingh</option><option>Rajshahi</option><option>Rangpur</option><option>Sylhet</option></select></label>
+      <label>District<input id="customer-district" required maxlength="60" autocomplete="address-level2" placeholder="Your district"></label>
+      <label>Upazila / Thana<input id="customer-upazila" required maxlength="60" placeholder="Your upazila or thana"></label>
+      <label>Area / Village / Mohalla / Road<input id="customer-area" required maxlength="160" autocomplete="address-line1" placeholder="Your local area"></label>
+      <label>Email address<input id="customer-signup-email" type="email" required maxlength="254" autocomplete="email"></label>
+      <label>Password<input id="customer-signup-password" type="password" required minlength="8" autocomplete="new-password"></label>
+      <button class="primary" type="submit">Create account</button>
+    </form>
+    <form id="customer-login-form" hidden>
+      <label>Email address<input id="customer-login-email" type="email" required maxlength="254" autocomplete="email"></label>
+      <label>Password<input id="customer-login-password" type="password" required autocomplete="current-password"></label>
+      <button class="primary" type="submit">Login</button>
+      <button type="button" class="secondary" id="customer-forgot-password">Forgot password?</button>
+    </form>
+    <p id="customer-auth-message" class="form-message" aria-live="polite"></p>
+  </dialog>
+  <dialog class="shopping-cart-dialog" id="shopping-cart-dialog"><button type="button" class="detail-close" id="cart-close" aria-label="Close">×</button><h2>Your Shopping Cart</h2><div id="shopping-cart-items"></div><div class="shopping-cart-total">Total: <strong id="shopping-cart-total">৳0</strong></div><button type="button" class="primary" id="cart-order-now">Order Now</button></dialog>
+
+  <dialog class="product-detail-dialog" id="product-detail-dialog" aria-labelledby="detail-product-name">
+    <button type="button" class="detail-close" id="detail-close" aria-label="Close product details">×</button>
+    <div id="product-detail-content"></div>
+  </dialog>
+
+  <section class="order-section" id="place-order">
+    <div class="order-intro">
+      <p class="eyebrow">ORDER REQUEST</p>
+      <h2>Send an order request</h2>
+      <p>Complete every required field, add one or more products with their quantities, then submit your order request. The store will review your request. This form does not take payments and does not confirm a purchase.</p>
+    </div>
+    <form id="public-order-form" class="public-order-form">
+      <label>Your name<input name="customer_name" type="text" required maxlength="80" autocomplete="name" placeholder="Enter your full name"></label>
+      <label>Class<select name="class_name" required>
+        <option value="">Select your class</option>
+        <option value="Class 1">Class 1</option><option value="Class 2">Class 2</option>
+        <option value="Class 3">Class 3</option><option value="Class 4">Class 4</option>
+        <option value="Class 5">Class 5</option><option value="Class 6">Class 6</option>
+        <option value="Class 7">Class 7</option><option value="Class 8">Class 8</option>
+        <option value="Class 9">Class 9</option><option value="Class 10">Class 10</option>
+        <option value="Class 11">Class 11</option><option value="Class 12">Class 12</option>
+      </select></label>
+      <label>WhatsApp contact<input name="contact" type="tel" required maxlength="20" minlength="10" inputmode="tel" autocomplete="tel" pattern="[+0-9() -]{10,20}" title="Enter a valid WhatsApp number (10–15 digits)." placeholder="e.g. 01XXXXXXXXX"></label>
+      <label>Email address<input name="email" type="email" required maxlength="254" autocomplete="email" placeholder="name@example.com"></label>
+      <div class="address-fields-heading" style="grid-column:1/-1;font-weight:800;color:var(--navy);margin-top:8px;">Delivery location</div>
+      <label>Division<select name="division" required autocomplete="address-level1">
+        <option value="">Select your division</option>
+        <option value="Barishal">Barishal</option>
+        <option value="Chattogram">Chattogram</option>
+        <option value="Dhaka">Dhaka</option>
+        <option value="Khulna">Khulna</option>
+        <option value="Mymensingh">Mymensingh</option>
+        <option value="Rajshahi">Rajshahi</option>
+        <option value="Rangpur">Rangpur</option>
+        <option value="Sylhet">Sylhet</option>
+      </select></label>
+      <label>District<input name="district" type="text" required maxlength="60" autocomplete="address-level2" placeholder="Enter your district"></label>
+      <label>Upazila / Thana<input name="upazila" type="text" required maxlength="60" placeholder="Enter your upazila or thana"></label>
+      <label>Area / Village / Mohalla / Road<input name="delivery_area" type="text" required maxlength="160" autocomplete="address-line1" placeholder="Enter your local area or nearby landmark"></label>
+      <div class="multi-order-builder" style="grid-column:1/-1;border:1px solid #dfd6c3;border-radius:14px;padding:16px;background:#fffdf8;display:grid;gap:12px;">
+        <div>
+          <strong style="display:block;color:var(--navy);font-size:1.05rem;">Add products to your order</strong>
+          <small style="color:#687386;">Choose a product and quantity, then press Add Product. You can include up to 10 different products in one order.</small>
+        </div>
+        <div class="multi-order-controls" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(90px,130px) auto;gap:10px;align-items:end;">
+          <label>Product<select id="order-product"><option value="">Loading products…</option></select></label>
+          <label>Quantity<input id="order-quantity" name="quantity" type="number" min="1" max="20" value="1" inputmode="numeric"></label>
+          <button type="button" id="add-order-item" class="primary" style="min-height:44px;white-space:nowrap;">Add Product</button>
+        </div>
+        <div>
+          <strong style="display:block;color:var(--navy);margin-bottom:8px;">Your selected products</strong>
+          <div id="order-cart-list" aria-live="polite" style="display:grid;gap:8px;">
+            <p class="empty-state" style="margin:0;">No products added yet. Choose a product above.</p>
+            <p class="empty-cart-help">To add the product selected above to your order, please click the <strong>“Add Product”</strong> button first.</p>
+          </div>
+        </div>
+      </div>
+      <div class="order-total"><span>Estimated total</span><strong id="order-total">৳0</strong></div>
+      <button class="primary" type="submit" id="order-submit">Submit order request</button>
+      <p id="order-message" class="form-message" aria-live="polite"></p>
+    </form>
+    <p class="privacy-note">All fields are required. Your division, district, upazila and local area are used only to understand the delivery location for this order request. Do not enter a house or flat number here. Ask a parent or guardian before sharing contact or location details.</p>
+  </section>
+</main>
+
+<footer>
+  <div class="footer-brand"><img src="assets/s-mart-logo.jpg" alt="" class="brand-logo"><span class="brand-name">S.mart<small>S POINT MART</small></span></div>
+  <p>Founder: <span id="footer-founder">Shuvro M Roy</span></p>
+  <small>Pokémon is a trademark of its respective owner. This independent catalogue is not affiliated with or endorsed by The Pokémon Company.</small>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="supabase-client.js"></script>
+<script src="products-defaults.js"></script>
+<script src="storefront.js"></script>
+</body>
+</html>
