@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#168a45">
+<title>Checkout | S.mart</title><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="checkout.css">
+</head>
+<body>
+<header class="mart-header"><div class="utility-bar"><nav><a href="index.html">← Continue shopping</a><a href="track-order.html">My Orders</a><a href="admin.html">Admin</a></nav></div><div class="store-search-bar"><a class="brand" href="index.html"><img class="brand-logo" src="assets/s-mart-logo.jpg" alt="S.mart logo"><span class="brand-name">S.mart<small>S POINT MART</small></span></a><strong>Secure Order Request</strong></div></header>
+<main class="checkout-page"><div class="checkout-heading"><p class="eyebrow">CHECKOUT</p><h1>Complete your order request</h1><p>Review your cart and provide delivery details. No payment is collected on this page.</p></div>
+<div class="checkout-layout"><section class="checkout-panel"><h2>Your Cart</h2><div id="checkout-cart" aria-live="polite">Loading cart…</div><div class="checkout-total"><span>Estimated total</span><strong id="checkout-total">৳0</strong></div></section>
+<section class="checkout-panel"><h2>Delivery & Contact Details</h2><form id="checkout-form" class="checkout-form">
+<label>Full name<input name="customer_name" required maxlength="80" autocomplete="name"></label>
+<label>Class<select name="class_name" required><option value="">Select your class</option><option>Class 1</option><option>Class 2</option><option>Class 3</option><option>Class 4</option><option>Class 5</option><option>Class 6</option><option>Class 7</option><option>Class 8</option><option>Class 9</option><option>Class 10</option><option>Class 11</option><option>Class 12</option></select></label>
+<label>WhatsApp contact<input name="contact" type="tel" required minlength="10" maxlength="20" pattern="[+0-9() -]{10,20}" autocomplete="tel"></label>
+<label>Email address<input name="email" type="email" required maxlength="254" autocomplete="email" readonly><small>Use the email address of your signed-in S.mart account.</small></label>
+<div class="checkout-full"><strong>Delivery location</strong></div>
+<label>Division<select name="division" required><option value="">Select division</option><option>Barishal</option><option>Chattogram</option><option>Dhaka</option><option>Khulna</option><option>Mymensingh</option><option>Rajshahi</option><option>Rangpur</option><option>Sylhet</option></select></label>
+<label>District<input name="district" required maxlength="60"></label>
+<label>Upazila / Thana<input name="upazila" required maxlength="60"></label>
+<label class="checkout-full">Area / Village / Mohalla / Road<input name="delivery_area" required maxlength="160"></label>
+<p class="checkout-full privacy-note">Please ask a parent or guardian before sharing contact or delivery details. Submitting a request does not mean payment has been made or the order is confirmed.</p>
+<button class="primary checkout-full" id="checkout-submit" type="submit">Submit Order Request</button><p id="checkout-message" class="checkout-full form-message" aria-live="polite"></p>
+</form></section></div></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="supabase-client.js"></script><script src="checkout.js"></script>
+</body></html>
