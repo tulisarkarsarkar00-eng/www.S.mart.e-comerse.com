@@ -286,6 +286,7 @@
     const {data, error} = await client.from('products').select('*').order('sort_order', {ascending:true}).order('created_at', {ascending:true});
     if (error) { setMessage('product-list-msg', error.message, true); return; }
     productRows = data || [];
+    populateBannerProductSelect();
     renderCategoryList();
     $('stat-products').textContent = productRows.filter((p) => p.is_active).length;
     updateInventoryOverview();
