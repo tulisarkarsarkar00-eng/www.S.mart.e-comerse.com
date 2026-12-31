@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://tulisarkarsarkar00-eng.github.io/www.S.mart.e-comerse.com/sitemap.xml
