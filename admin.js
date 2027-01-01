@@ -11,7 +11,10 @@
     whatsapp_number: '',
     store_notice: 'Welcome to S.mart! Browse our Pokémon cards, booster packs and handmade collector accessories. Please review product details before ordering.',
     schedule_text: 'Friday & Saturday: CLOSED',
-    authenticity_text: 'Each listing should clearly state whether an item is genuine, unofficial, or handmade. Please check the product note before ordering.'
+    authenticity_text: 'Each listing should clearly state whether an item is genuine, unofficial, or handmade. Please check the product note before ordering.',
+    payment_method: 'prepaid_bkash',
+    delivery_charge_text: 'Delivery charge will be confirmed by S.mart based on your location.',
+    delivery_time_text: 'Estimated delivery time will be confirmed by S.mart after checking your location.'
   };
   let productRows = [];
   let categoryRows = [];

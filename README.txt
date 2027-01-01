@@ -1,7 +1,24 @@
-S.mart Complete Reset Package
+S.mart delivery and payment settings update
 
-Read START-HERE-BN.md first. It explains how to extract the ZIP, upload the files to the NEW S.mart.e-comerce.com GitHub repository, run the matching Supabase SQL, and sign in to Admin.
+Replace the matching existing website files with the files in this ZIP:
+- admin.html (from admin(1).html)
+- admin.js (from admin(2).js)
+- admin.css (from admin(1).css)
+- index.html (from index(7).html)
+- storefront.js (from storefront(2).js)
+- styles.css (from styles(4).css)
+- checkout.html
+- checkout.js
+- checkout.css
 
-The package includes a prefilled Supabase Project URL and Publishable public key supplied in the conversation. Never add a service_role/secret key or password to website files.
+The tracking files are included unchanged as part of the current replace-only file set:
+- track-order.html
+- track-order.js
 
-Main files: index.html, admin.html, admin.js, admin.css, storefront.js, supabase-config.js, supabase-client.js, products-defaults.js, supabase-schema.sql, supabase-seed-products.sql, supabase-add-admin-template.sql, and assets/.
+No SQL migration is required for these settings because the existing site_settings table already has key/value text columns, a unique key index, and the described admin management policy. New settings are stored as rows in site_settings.
+
+Initial payment method: Prepaid via bKash. The admin can change the global method to Cash on Delivery. Select COD only after confirming courier support for the relevant delivery area.
+
+Delivery charge and estimated delivery time are intentionally left as confirmation messages. No courier rates or timelines have been invented. Admin can update these text fields after confirming the details with Sundarban Courier Service.
+
+Important: No payment is collected by the checkout page. Prepaid orders remain requests until S.mart verifies details, provides payment instructions, and confirms payment.

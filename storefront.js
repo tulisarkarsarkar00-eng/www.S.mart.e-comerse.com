@@ -22,6 +22,7 @@
   let shopCart = [];
   let customerSession = null;
   let pendingCheckout = false;
+  let currentPaymentMethod = 'prepaid_bkash';
   try { shopCart = JSON.parse(localStorage.getItem('smart-shopping-cart') || '[]'); if (!Array.isArray(shopCart)) shopCart = []; } catch { shopCart = []; }
 
   function showCatalogueNote(message, error = false) {
@@ -83,6 +84,7 @@
     setText('founder-name', 'founder_name');
     setText('footer-founder', 'founder_name');
     setText('schedule-text', 'schedule_text');
+    currentPaymentMethod = settings.payment_method === 'cod' ? 'cod' : 'prepaid_bkash';
 
     const phone = String(settings.whatsapp_number || '').replace(/[^0-9]/g, '');
     window.S_MART_WHATSAPP_NUMBER = phone;
@@ -253,6 +255,7 @@
     rememberRecentlyViewed(product.id);
     const image = safeImage(product.image_url);
     const isSaved = getWishlist().some(id => String(id) === String(product.id));
+    const paymentLabel = currentPaymentMethod === 'cod' ? 'Cash on Delivery' : 'Prepaid via bKash';
     const related = products.filter(p => String(p.id) !== String(product.id) && p.category && p.category === product.category).slice(0,4);
     const fallbackRelated = related.length ? related : products.filter(p => String(p.id) !== String(product.id)).slice(0,4);
     host.innerHTML = `
@@ -265,6 +268,7 @@
           <span class="tag">${escapeHtml(product.category || 'S.mart collection')}</span>
           <h2 id="detail-product-name">${escapeHtml(product.name)}</h2>
           <div class="detail-price">${money(product.price)}</div>
+          <span class="payment-method-badge ${currentPaymentMethod === 'cod' ? 'payment-cod' : 'payment-prepaid'}">${paymentLabel}</span>
           <span class="stock-badge ${product.stock_status === 'Out of Stock' ? 'stock-out' : product.stock_status === 'Low Stock' ? 'stock-low' : 'stock-in'}">${product.stock_status === 'Out of Stock' ? 'OUT OF STOCK' : product.stock_status === 'Low Stock' ? 'LOW STOCK' : 'IN STOCK'}</span>
           <div class="detail-rating-summary" id="detail-rating-summary">Loading customer ratings…</div>
           <h3>Product details</h3><p>${escapeHtml(product.description || 'Please contact the store for more details.')}</p>
@@ -333,6 +337,7 @@
           <div class="card-rating" data-card-rating="${escapeHtml(p.id)}">Customer rating</div>
           <p class="description">${escapeHtml(p.description || '')}</p>
           <div class="price-row"><div><div class="price">${money(p.price)}</div><div class="unit">${escapeHtml(p.unit || 'Fixed selling price')}</div></div><span class="free">LISTED PRICE</span></div>
+          <span class="payment-method-badge ${currentPaymentMethod === 'cod' ? 'payment-cod' : 'payment-prepaid'}">${currentPaymentMethod === 'cod' ? 'Cash on Delivery' : 'Prepaid via bKash'}</span>
           <div class="auth">ⓘ ${escapeHtml(p.auth || 'Please check item details with the store.')}</div>
           <div class="product-actions"><button type="button" class="product-cart" data-shop-cart="${escapeHtml(p.id)}" ${p.stock_status === 'Out of Stock' ? 'disabled' : ''}>${p.stock_status === 'Out of Stock' ? 'Out of stock' : 'Add to Cart'}</button></div>
         </div></article>`;

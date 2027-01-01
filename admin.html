@@ -159,7 +159,11 @@
           <label class="full">Store notice<input name="store_notice" maxlength="300"></label>
           <label>Schedule text<input name="schedule_text" maxlength="200"></label>
           <label class="full">Authenticity text<textarea name="authenticity_text" rows="3" maxlength="700"></textarea></label>
-          <div class="full actions"><button class="btn primary" type="submit">Save website content</button><span id="settings-msg" class="msg" aria-live="polite"></span></div>
+          <div class="full settings-subheading"><h3>Payment & delivery settings</h3><p class="muted">These settings apply globally to every product. Only the selected payment method is shown to customers.</p></div>
+          <label>Customer payment method<select name="payment_method"><option value="prepaid_bkash">Prepaid via bKash</option><option value="cod">Cash on Delivery</option></select><small>Choose Cash on Delivery only when Sundarban Courier Service confirms COD support for your delivery area.</small></label>
+          <label>Delivery charge information<input name="delivery_charge_text" maxlength="240"></label>
+          <label class="full">Estimated delivery time information<input name="delivery_time_text" maxlength="240"></label>
+          <div class="full actions"><button class="btn primary" type="submit">Save website content & delivery settings</button><span id="settings-msg" class="msg" aria-live="polite"></span></div>
         </form>
       </div>
     </section>
