@@ -18,6 +18,7 @@
   };
   let productRows = [];
   let categoryRows = [];
+  let productDeliveryConfig = {enabled:false, charges:{}};
 
   const projectUrl = String(window.S_MART_SUPABASE_URL || '').trim();
   try { $('project-label').textContent = new URL(projectUrl).host || 'Not configured'; }
@@ -91,6 +92,8 @@
     await checkAdmin(user);
     showDashboard(user);
     await Promise.allSettled([loadProducts(), loadOrders(), loadSettings(), loadCategories(), loadCustomers(), loadNotices(), loadReviews()]);
+    await loadProductDeliverySettings();
+    renderProductDeliveryRows();
     await loadBanners();
   }
 
@@ -152,7 +155,7 @@
       if (button.dataset.tab === 'orders') loadOrders();
       if (button.dataset.tab === 'reviews') loadReviews();
       if (button.dataset.tab === 'customers') loadCustomers();
-      if (button.dataset.tab === 'products') Promise.allSettled([loadProducts(), loadCategories()]);
+      if (button.dataset.tab === 'products') Promise.allSettled([loadProducts(), loadCategories(), loadProductDeliverySettings()]);
       if (button.dataset.tab === 'promotions') loadProducts().then(loadBanners);
       if (button.dataset.tab === 'notices') loadNotices();
     });
@@ -196,13 +199,11 @@
       .eq('is_active', true)
       .order('sort_order', {ascending:true})
       .order('name', {ascending:true});
-    if (error) {
-      setMessage('category-msg', 'Could not load categories. Run the stock/categories SQL migration. ' + error.message, true);
-      categoryRows = defaultCategories.map((name, index) => ({name, sort_order:index, is_active:true}));
-    } else {
-      categoryRows = data || [];
-      setMessage('category-msg', '');
-    }
+    const fromDatabase = !error && Array.isArray(data) ? data : [];
+    if (error) setMessage('category-msg', 'Could not load saved categories. Showing the standard categories and product categories. ' + error.message, true);
+    else setMessage('category-msg', '');
+    const names = [...new Set([...defaultCategories, ...fromDatabase.map(row => row.name), ...productRows.map(row => row.category).filter(Boolean)])];
+    categoryRows = names.map((name, index) => ({name, sort_order:fromDatabase.find(row => row.name === name)?.sort_order ?? index, is_active:true}));
     populateProductCategorySelect($('product-form')?.elements.category?.value || '');
     renderCategoryList();
   }
@@ -290,8 +291,14 @@
     const {data, error} = await client.from('products').select('*').order('sort_order', {ascending:true}).order('created_at', {ascending:true});
     if (error) { setMessage('product-list-msg', error.message, true); return; }
     productRows = data || [];
+    const knownCategoryNames = new Set(categoryRows.map(row => row.name));
+    productRows.map(product => product.category).filter(Boolean).forEach(name => {
+      if (!knownCategoryNames.has(name)) categoryRows.push({name, sort_order:categoryRows.length, is_active:true});
+    });
+    populateProductCategorySelect($('product-form')?.elements.category?.value || '');
     populateBannerProductSelect();
     renderCategoryList();
+    renderProductDeliveryRows();
     $('stat-products').textContent = productRows.filter((p) => p.is_active).length;
     updateInventoryOverview();
     setMessage('product-list-msg', '');
@@ -314,6 +321,47 @@
     $('product-list').querySelectorAll('[data-toggle]').forEach((button) => button.addEventListener('click', () => toggleProduct(button.dataset.toggle)));
     $('product-list').querySelectorAll('[data-delete]').forEach((button) => button.addEventListener('click', () => deleteProduct(button.dataset.delete)));
   }
+
+  function renderProductDeliveryRows() {
+    const host = $('product-delivery-list');
+    if (!host) return;
+    const rows = productRows.filter(product => product.is_active);
+    if (!rows.length) { host.innerHTML = '<p class="empty">Add or show products first. They will appear here automatically.</p>'; return; }
+    host.innerHTML = `<table><thead><tr><th>Product</th><th>Category</th><th>Delivery charge (BDT)</th></tr></thead><tbody>${rows.map(product => `<tr><td><strong>${escapeHtml(product.name)}</strong></td><td>${escapeHtml(product.category || '—')}</td><td><input class="product-delivery-input" type="number" min="0" step="1" inputmode="numeric" data-delivery-product="${escapeHtml(product.id)}" value="${Number(productDeliveryConfig.charges?.[product.id] || 0)}" aria-label="Delivery charge for ${escapeHtml(product.name)}"></td></tr>`).join('')}</tbody></table>`;
+  }
+
+  async function loadProductDeliverySettings() {
+    const {data,error} = await client.from('site_settings').select('value').eq('key','product_delivery_charge_settings').maybeSingle();
+    if (error) { setMessage('product-delivery-msg', 'Could not load delivery charge settings: ' + error.message, true); return; }
+    try { productDeliveryConfig = data?.value ? JSON.parse(data.value) : {enabled:false,charges:{}}; }
+    catch { productDeliveryConfig = {enabled:false,charges:{}}; }
+    if (!productDeliveryConfig || typeof productDeliveryConfig !== 'object') productDeliveryConfig = {enabled:false,charges:{}};
+    if (!productDeliveryConfig.charges || typeof productDeliveryConfig.charges !== 'object') productDeliveryConfig.charges = {};
+    $('product-delivery-enabled').checked = productDeliveryConfig.enabled === true;
+    renderProductDeliveryRows();
+  }
+
+  $('save-product-delivery')?.addEventListener('click', async () => {
+    const button = $('save-product-delivery');
+    const charges = {};
+    let invalid = false;
+    document.querySelectorAll('[data-delivery-product]').forEach(input => {
+      const amount = Number(input.value || 0);
+      if (!Number.isInteger(amount) || amount < 0) { invalid = true; input.setAttribute('aria-invalid','true'); }
+      else { input.removeAttribute('aria-invalid'); charges[input.dataset.deliveryProduct] = amount; }
+    });
+    if (invalid) { setMessage('product-delivery-msg','Enter a valid whole-number amount (0 or more) for each product.',true); return; }
+    button.disabled = true;
+    setMessage('product-delivery-msg','Saving product delivery charges…');
+    try {
+      const next = {enabled:$('product-delivery-enabled').checked,charges};
+      const {error} = await client.from('site_settings').upsert({key:'product_delivery_charge_settings',value:JSON.stringify(next)},{onConflict:'key'});
+      if (error) throw error;
+      productDeliveryConfig = next;
+      setMessage('product-delivery-msg','Saved. Checkout will use these charges. Each product charge is added once, regardless of quantity.');
+    } catch (error) { setMessage('product-delivery-msg',error.message || 'Could not save delivery charges.',true); }
+    finally { button.disabled = false; }
+  });
 
   function editProduct(id = '') {
     const product = id ? productRows.find((row) => String(row.id) === String(id)) : null;

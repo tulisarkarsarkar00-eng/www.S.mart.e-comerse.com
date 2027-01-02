@@ -77,6 +77,14 @@
         <p id="category-msg" class="msg" aria-live="polite"></p>
         <div id="category-list" class="category-list"></div>
       </section>
+      <section class="panel category-manager" aria-labelledby="product-delivery-title">
+        <div class="section-title"><div><h2 id="product-delivery-title">Product Delivery Charge</h2><p class="muted">Set one delivery charge for each product. The charge is added once per product, even when its quantity is increased.</p></div></div>
+        <label class="delivery-toggle-row"><input type="checkbox" id="product-delivery-enabled"> Enable product delivery charges</label>
+        <p class="muted tiny">Enter the amount in BDT (৳). Each product can have a different charge. Quantity does not multiply this amount.</p>
+        <div id="product-delivery-list" class="table-wrap"><p class="empty">Loading products…</p></div>
+        <button class="btn primary" type="button" id="save-product-delivery">Save product delivery charges</button>
+        <p id="product-delivery-msg" class="msg" aria-live="polite"></p>
+      </section>
       <p id="product-list-msg" class="msg" aria-live="polite"></p>
       <div id="product-list" class="table-wrap"></div>
       <form id="product-form" class="panel editor" hidden>

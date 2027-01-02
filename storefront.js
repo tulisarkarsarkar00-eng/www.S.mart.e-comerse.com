@@ -55,11 +55,10 @@
       .eq('is_active', true)
       .order('sort_order', {ascending:true})
       .order('name', {ascending:true});
-    if (!error && Array.isArray(data) && data.length) {
-      categoryNames = data.map((row) => row.name);
-    } else if (products.length) {
-      categoryNames = [...new Set(products.map((product) => product.category).filter(Boolean))];
-    }
+    const standard = ['Individual Cards', 'Booster Packs', 'Card Collection', 'Handmade Products'];
+    const databaseNames = !error && Array.isArray(data) ? data.map(row => row.name).filter(Boolean) : [];
+    const productNames = products.map(product => product.category).filter(Boolean);
+    categoryNames = [...new Set([...standard, ...databaseNames, ...productNames])];
     renderCategoryFilters();
     renderCategorySidebar();
   }
